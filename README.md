@@ -1,93 +1,63 @@
-# AI Stockfolio 📈🤖
+# AI Portfolio Tracker (AI Stockfolio)
 
-> An industrial-grade, full-stack quantitative investment dashboard driven by autonomous generative AI and live market data.
+A full-stack portfolio-tracking dashboard by **Aaryan Mengi** that combines live market data with AI-generated portfolio insights.
 
-**AI Stockfolio** is a modern, real-time financial architecture built to synthesize complex portfolio metrics and deliver institutional-level insights. Moving beyond traditional dashboards, this application leverages an integrated Large Language Model (Gemini 2.0 Flash) to act as an autonomous "quant copilot," automatically synthesizing market data into actionable risk-parity alerts and tactical rebalancing strategies.
+The React frontend talks to a Python/FastAPI backend that aggregates stock data from Alpha Vantage and cryptocurrency data from CoinGecko, caches responses to respect API rate limits, computes risk metrics such as volatility and Sharpe ratio, and uses the Google Gemini API to generate portfolio insights, a chat-based investment assistant and rebalancing suggestions against target asset allocations. A Risk Lab lets users stress-test their allocation against scenarios such as a market crash or interest-rate spike, and the backend falls back gracefully when an external API or the LLM times out.
 
----
+## Features
 
-## ✨ Core Features
+- Live stock (Alpha Vantage) and crypto (CoinGecko) market data
+- Gemini-powered portfolio insights and chat assistant
+- Volatility and Sharpe-ratio calculations with rebalancing suggestions
+- Risk Lab stress simulations (market crash, rate spikes, inflation scenarios)
+- TTL caching and rate limiting (SlowAPI, Cachetools) to stay within API quotas
+- Structured JSON logging (Structlog) and graceful fallback when external APIs fail
+- Dark-mode dashboard UI with Tailwind CSS, Framer Motion and Recharts
 
-*   **Live Market Data Integration:** Seamlessly aggregates live stock (Alpha Vantage) and cryptocurrency (CoinGecko) data streams using an asynchronous backend architecture with TTL caching mechanisms.
-*   **Generative AI Synthesis:** Incorporates Google's Gemini LLM to process live portfolio states and generate real-time, non-deterministic strategic reports and market insights.
-*   **Predictive Stress Simulation:** A dedicated Risk Lab allowing users to run complex resilience scenarios (e.g., Macro Market Crash, Interest Rate Spikes, Hyper-Inflation) against their current asset allocation. 
-*   **Industrial Tech Aesthetic:** Built with a premium, sleek 'Dark Mode Only' glass-morphism aesthetic using Tailwind CSS and Framer Motion for incredibly smooth micro-interactions.
-*   **Intelligent UI Architecture:** Includes functioning action modals, client-side dynamic generated file downloads (PDF/Text mock layers), system constraint overrides, and secure tokenized states.
-*   **Self-Healing & Fallback Logic:** The backend is built to withstand downstream API rate limits or LLM timeouts without crashing the frontend, gracefully shifting to localized fallback intelligence data.
+## Tech stack
 
-## 🛠️ Technology Stack
+- **Frontend:** React, Vite, Tailwind CSS, Framer Motion, Recharts, Lucide icons
+- **Backend:** Python, FastAPI, Pydantic, httpx, pandas, NumPy
+- **AI and data APIs:** Google Gemini, Alpha Vantage, CoinGecko
+- **Tooling:** Docker, Docker Compose, pytest
 
-**Frontend (Client Layer)**
-*   React 18 + Vite
-*   Tailwind CSS (Custom Utility Configuration)
-*   Lucide React (Iconography)
-*   Framer Motion (Fluid Component Animation)
-*   Recharts (Data Visualization)
+## Architecture
 
-**Backend (Strategic Nodes & Compute)**
-*   Python FastAPI
-*   Google GenAI SDK (Gemini)
-*   Pydantic & Settings Management
-*   SlowAPI (Rate Limiting)
-*   Cachetools (In-Memory Request TTL)
-*   Structlog (Structured JSON Logging)
+The backend follows a service pattern: a finance service batches external market-data requests behind a TTL cache, a portfolio service handles valuation and allocation-drift maths, and an AI service builds the context sent to Gemini. See `FULL_PROJECT_DOCUMENTATION.md`, `AI_Stockfolio_Master_Report.md` and `DEPLOYMENT.md` in this repo for deeper notes.
 
-## 🚀 Getting Started
+## Run locally
 
-### Prerequisites
-*   Node.js (`v18+` recommended)
-*   Python (`v3.10+` recommended)
-*   API Keys: [Google Gemini](https://aistudio.google.com/) and [Alpha Vantage](https://www.alphavantage.co/)
+Prerequisites: Node.js 18+, Python 3.10+, and API keys for Google Gemini and Alpha Vantage.
 
-### Local Installation
-
-**1. Clone the Repository:**
 ```bash
-git clone https://github.com/yourusername/ai-stockfolio.git
-cd ai-stockfolio
+git clone https://github.com/Aaryanmengi80/AI-AI-STOCKFOLIO.git
+cd AI-AI-STOCKFOLIO
 ```
 
-**2. Setup the Backend Server:**
+Backend:
+
 ```bash
-# Navigate to the backend
 cd backend
-
-# Create a virtual environment and install dependencies
 python -m venv venv
-source venv/Scripts/activate # Windows
-# source venv/bin/activate   # Mac/Linux
+source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-
-# Configure Environment Variables
-# Create a .env file locally with:
-# GEMINI_API_KEY="your_google_ai_key"
-# ALPHA_VANTAGE_API_KEY="your_alpha_vantage_key"
-
-# Run the FastAPI server
+# Create backend/.env with GEMINI_API_KEY and ALPHA_VANTAGE_API_KEY
 python -m uvicorn main:app --reload
 ```
 
-**3. Setup the Frontend Client:**
-```bash
-# Open a new terminal tab and return to root directory
-npm install
+Frontend (new terminal, from the repo root):
 
-# Run the development server
+```bash
+npm install
 npm run dev
 ```
 
-Your industrial dashboard will now be live on `http://localhost:5173`.
+Then open http://localhost:5173. A `docker-compose.yml` and `Dockerfile.frontend` are also included for containerised runs.
 
----
+## What I learned
 
-## 🛡️ Architecture & Resilience
+Building this taught me how to design a resilient API layer around rate-limited third-party services: caching, fallbacks and structured logging matter as much as the happy path. It also gave me hands-on practice combining a typed FastAPI backend with a React dashboard and an LLM feature that degrades gracefully instead of breaking the page.
 
-This platform embraces a strictly modular **Service Pattern** on the backend:
-*   `FinanceService`: Handles batched external HTTP requests to market endpoints with a TTL cache to preserve rate limits.
-*   `PortfolioService`: Manages business logic, asset drift mathematical evaluation, and valuation computation.
-*   `AIService`: Dedicated layer parsing portfolio structures into specialized templated contexts for the Gemini engine.
+## Author
 
-If any external node fails (e.g., API limits), the system gracefully cascades to internal memory reserves, completely masking the failure from the end-user while still surfacing functional insights.
-
-## 📄 License
-This project is licensed under the MIT License - see the LICENSE.md file for details.
+Aaryan Mengi — https://github.com/Aaryanmengi80
